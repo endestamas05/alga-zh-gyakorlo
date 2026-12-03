@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <NoWarn>$(NoWarn);CS8600;CS8602;CS8604;CS8618;CS8625</NoWarn>
+  </PropertyGroup>
+
+  <!-- A megoldókulcsban minden feladat kész, ezért az összes teszt be van kapcsolva. -->
+  <PropertyGroup>
+    <DefineConstants>$(DefineConstants);F1_1;F1_2;F1_3;F1_4;F1_5</DefineConstants>
+    <DefineConstants>$(DefineConstants);F2_1;F2_2;F2_3;F2_4;F2_5</DefineConstants>
+    <DefineConstants>$(DefineConstants);F3_1;F3_2;F3_3;F3_4;F3_5</DefineConstants>
+    <DefineConstants>$(DefineConstants);F4_1;F4_2;F4_3;F4_4;F4_5</DefineConstants>
+    <DefineConstants>$(DefineConstants);F5_1;F5_2;F5_3;F5_4;F5_5</DefineConstants>
+    <DefineConstants>$(DefineConstants);F6_1;F6_2;F6_3;F6_4;F6_5</DefineConstants>
+    <DefineConstants>$(DefineConstants);F10_1;F10_2;F10_3;F10_4;F10_5</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="NUnit" Version="4.4.0" />
+    <PackageReference Include="NUnit.Analyzers" Version="4.10.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="NUnit3TestAdapter" Version="5.1.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ALGA\ALGA.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="NUnit.Framework" />
+  </ItemGroup>
+
+</Project>
