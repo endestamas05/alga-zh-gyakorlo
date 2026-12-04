@@ -2,18 +2,23 @@ using System;
 
 namespace OE.ALGA.Adatszerkezetek
 {
+    // Irányított él két egész csúcs között
     public class EgeszGrafEl : GrafEl<int>, IComparable<EgeszGrafEl>
     {
+        // Kiinduló csúcs
         public int Honnan { get; }
 
+        // Végpont
         public int Hova { get; }
 
+        // Új él
         public EgeszGrafEl(int honnan, int hova)
         {
             Honnan = honnan;
             Hova = hova;
         }
 
+        // Sorrend: előbb Honnan, aztán Hova
         public int CompareTo(EgeszGrafEl? other)
         {
             if (other == null)
@@ -28,27 +33,31 @@ namespace OE.ALGA.Adatszerkezetek
         }
     }
 
+    // Súlyozatlan gráf csúcsmátrixszal
     public class CsucsmatrixSulyozatlanEgeszGraf : SulyozatlanGraf<int, EgeszGrafEl>
     {
-        private int n;
+        private int n;  // csúcsok száma
         private bool[,] M;  // M[honnan, hova] = van-e él
 
+        // n csúcsú, él nélküli gráf
         public CsucsmatrixSulyozatlanEgeszGraf(int n)
         {
             this.n = n;
             M = new bool[n, n];
         }
 
+        // Csúcsok száma
         public int CsucsokSzama
         {
             get { return n; }
         }
 
+        // Élek száma (igaz cellák)
         public int ElekSzama
         {
             get
             {
-                int db = 0;
+                int db = 0;  // számláló
                 for (int i = 0; i < n; i++)
                 {
                     for (int j = 0; j < n; j++)
@@ -63,11 +72,12 @@ namespace OE.ALGA.Adatszerkezetek
             }
         }
 
+        // Az összes csúcs (0..n-1)
         public Halmaz<int> Csucsok
         {
             get
             {
-                FaHalmaz<int> csucsok = new FaHalmaz<int>();
+                FaHalmaz<int> csucsok = new FaHalmaz<int>();  // az eredményhalmaz
                 for (int i = 0; i < n; i++)
                 {
                     csucsok.Beszur(i);
@@ -76,11 +86,12 @@ namespace OE.ALGA.Adatszerkezetek
             }
         }
 
+        // Az összes él
         public Halmaz<EgeszGrafEl> Elek
         {
             get
             {
-                FaHalmaz<EgeszGrafEl> elek = new FaHalmaz<EgeszGrafEl>();
+                FaHalmaz<EgeszGrafEl> elek = new FaHalmaz<EgeszGrafEl>();  // az eredményhalmaz
                 for (int i = 0; i < n; i++)
                 {
                     for (int j = 0; j < n; j++)
@@ -95,19 +106,22 @@ namespace OE.ALGA.Adatszerkezetek
             }
         }
 
+        // Él felvétele
         public void UjEl(int honnan, int hova)
         {
             M[honnan, hova] = true;
         }
 
+        // Van-e ilyen él
         public bool VezetEl(int honnan, int hova)
         {
             return M[honnan, hova];
         }
 
+        // A csúcsból elérhető szomszédok
         public Halmaz<int> Szomszedai(int csucs)
         {
-            FaHalmaz<int> szomszedok = new FaHalmaz<int>();
+            FaHalmaz<int> szomszedok = new FaHalmaz<int>();  // az eredményhalmaz
             for (int j = 0; j < n; j++)
             {
                 if (M[csucs, j])  // a csúcs sora: kimenő élek
@@ -120,6 +134,7 @@ namespace OE.ALGA.Adatszerkezetek
 
         // ================= ZH GYAKORLÓ 10.1 =================
 
+        // Kivétel, ha nincs ilyen csúcs
         private void CsucsEllenorzes(int csucs)
         {
             if (csucs < 0 || csucs >= n)
@@ -128,10 +143,11 @@ namespace OE.ALGA.Adatszerkezetek
             }
         }
 
+        // Kimenő élek száma
         public int KiFok(int csucs)
         {
             CsucsEllenorzes(csucs);
-            int db = 0;
+            int db = 0;  // számláló
             for (int j = 0; j < n; j++)
             {
                 if (M[csucs, j])
@@ -142,10 +158,11 @@ namespace OE.ALGA.Adatszerkezetek
             return db;
         }
 
+        // Befutó élek száma
         public int BeFok(int csucs)
         {
             CsucsEllenorzes(csucs);
-            int db = 0;
+            int db = 0;  // számláló
             for (int i = 0; i < n; i++)
             {
                 if (M[i, csucs])  // befutó él: a csúcs oszlopa
@@ -156,6 +173,7 @@ namespace OE.ALGA.Adatszerkezetek
             return db;
         }
 
+        // Él törlése
         public void ElTorol(int honnan, int hova)
         {
             if (!M[honnan, hova])
@@ -165,6 +183,7 @@ namespace OE.ALGA.Adatszerkezetek
             M[honnan, hova] = false;
         }
 
+        // Él mindkét irányba
         public void IranyitatlanUjEl(int a, int b)
         {
             UjEl(a, b);
@@ -173,23 +192,25 @@ namespace OE.ALGA.Adatszerkezetek
 
         // ================= ZH GYAKORLÓ 10.2 =================
 
+        // Minden csúcs elérhető-e a 0-ból
         public bool OsszefuggoE()
         {
             if (n == 0)
             {
                 return true;
             }
-            int elert = 0;
+            int elert = 0;  // elért csúcsok száma
             GrafBejarasok.SzelessegiBejaras<int, EgeszGrafEl>(this, 0, x => elert++);
             return elert == n;  // mindenkit elértünk a 0-ból?
         }
 
         // ================= ZH GYAKORLÓ 10.4 =================
 
+        // Összefüggő komponensek száma
         public int KomponensekSzama()
         {
-            bool[] elert = new bool[n];
-            int db = 0;
+            bool[] elert = new bool[n];  // melyik csúcsot értük már el
+            int db = 0;  // számláló
             for (int i = 0; i < n; i++)
             {
                 if (!elert[i])
@@ -203,9 +224,10 @@ namespace OE.ALGA.Adatszerkezetek
 
         // ================= ZH GYAKORLÓ 10.5 =================
 
+        // Van-e irányított kör
         public bool VanKor()
         {
-            int[] allapot = new int[n];
+            int[] allapot = new int[n];  // 0 = új, 1 = folyamatban, 2 = kész
             for (int i = 0; i < n; i++)
             {
                 if (allapot[i] == 0 && KorKeres(i, allapot))
@@ -216,6 +238,7 @@ namespace OE.ALGA.Adatszerkezetek
             return false;
         }
 
+        // Körkeresés mélységi bejárással k-ból
         private bool KorKeres(int k, int[] allapot)
         {
             allapot[k] = 1;  // 1 = folyamatban, 2 = kész
@@ -237,14 +260,15 @@ namespace OE.ALGA.Adatszerkezetek
             return false;
         }
 
+        // Topologikus sorrend (körnél kivétel)
         public int[] TopologikusSorrend()
         {
             if (VanKor())
             {
                 throw new KorTalalhatoKivetel();
             }
-            bool[] kesz = new bool[n];
-            LancoltVerem<int> verem = new LancoltVerem<int>();
+            bool[] kesz = new bool[n];  // bejárt csúcsok
+            LancoltVerem<int> verem = new LancoltVerem<int>();  // elhagyási sorrend
             for (int i = 0; i < n; i++)
             {
                 if (!kesz[i])
@@ -252,7 +276,7 @@ namespace OE.ALGA.Adatszerkezetek
                     TopologikusBejaras(i, kesz, verem);
                 }
             }
-            int[] sorrend = new int[n];
+            int[] sorrend = new int[n];  // az eredmény
             for (int i = 0; i < n; i++)
             {
                 sorrend[i] = verem.Verembol();
@@ -260,6 +284,7 @@ namespace OE.ALGA.Adatszerkezetek
             return sorrend;
         }
 
+        // Mélységi bejárás, elhagyáskor verembe
         private void TopologikusBejaras(int k, bool[] kesz, LancoltVerem<int> verem)
         {
             kesz[k] = true;
@@ -275,12 +300,15 @@ namespace OE.ALGA.Adatszerkezetek
     }
 
     // ZH GYAKORLÓ 10.5
+    // A gráfban kör van
     public class KorTalalhatoKivetel : Exception
     {
     }
 
+    // Szélességi és mélységi bejárás
     public static class GrafBejarasok
     {
+        // Szélességi bejárás startból; az elért csúcsok
         public static Halmaz<V> SzelessegiBejaras<V, E>(Graf<V, E> g, V start, Action<V> muvelet)
             where V : IComparable<V>
         {
@@ -292,7 +320,7 @@ namespace OE.ALGA.Adatszerkezetek
 
             while (!S.Ures)
             {
-                V k = S.Sorbol();
+                V k = S.Sorbol();  // a feldolgozandó csúcs
                 muvelet(k);
 
                 g.Szomszedai(k).Bejar(x =>
@@ -307,14 +335,16 @@ namespace OE.ALGA.Adatszerkezetek
             return F;
         }
 
+        // Mélységi bejárás startból; az elért csúcsok
         public static Halmaz<V> MelysegiBejaras<V, E>(Graf<V, E> g, V start, Action<V> muvelet)
             where V : IComparable<V>
         {
-            Halmaz<V> F = new FaHalmaz<V>();
+            Halmaz<V> F = new FaHalmaz<V>();  // elért csúcsok
             MelysegiBejarasRekurzio(g, start, F, muvelet);
             return F;
         }
 
+        // Mélységi bejárás rekurzív része k-ból
         public static void MelysegiBejarasRekurzio<V, E>(Graf<V, E> g, V k, Halmaz<V> F, Action<V> muvelet)
         {
             F.Beszur(k);  // előbb F-be, különben körben végtelen rekurzió
@@ -331,35 +361,38 @@ namespace OE.ALGA.Adatszerkezetek
 
         // ================= ZH GYAKORLÓ 10.2 =================
 
+        // Elérhető-e hova a honnan csúcsból
         public static bool Elerheto<V, E>(Graf<V, E> g, V honnan, V hova) where V : IComparable<V>
         {
             Halmaz<V> elert = SzelessegiBejaras(g, honnan, x => { });  // üres művelet, csak az F kell
             return elert.Eleme(hova);
         }
 
+        // Hány csúcs érhető el startból
         public static int ElertCsucsokSzama<V, E>(Graf<V, E> g, V start) where V : IComparable<V>
         {
-            int db = 0;
+            int db = 0;  // számláló
             MelysegiBejaras(g, start, x => db++);
             return db;
         }
 
         // ================= ZH GYAKORLÓ 10.3 =================
 
+        // Élszám-távolság minden csúcsig (-1 = elérhetetlen)
         public static int[] Tavolsagok(CsucsmatrixSulyozatlanEgeszGraf g, int start)
         {
-            int n = g.CsucsokSzama;
-            int[] d = new int[n];
+            int n = g.CsucsokSzama;  // csúcsok száma
+            int[] d = new int[n];  // d[x]: távolság startból
             for (int i = 0; i < n; i++)
             {
                 d[i] = -1;
             }
             d[start] = 0;
-            Sor<int> S = new LancoltSor<int>();
+            Sor<int> S = new LancoltSor<int>();  // várakozó csúcsok
             S.Sorba(start);
             while (!S.Ures)
             {
-                int k = S.Sorbol();
+                int k = S.Sorbol();  // a feldolgozandó csúcs
                 g.Szomszedai(k).Bejar(x =>
                 {
                     if (d[x] == -1)
@@ -372,10 +405,11 @@ namespace OE.ALGA.Adatszerkezetek
             return d;
         }
 
+        // A legtávolabbi elérhető csúcs távolsága
         public static int Excentricitas(CsucsmatrixSulyozatlanEgeszGraf g, int start)
         {
-            int[] d = Tavolsagok(g, start);
-            int max = 0;
+            int[] d = Tavolsagok(g, start);  // távolságok startból
+            int max = 0;  // az eddigi legnagyobb
             for (int i = 0; i < d.Length; i++)
             {
                 if (d[i] > max)
@@ -388,21 +422,22 @@ namespace OE.ALGA.Adatszerkezetek
 
         // ================= ZH GYAKORLÓ 10.4 =================
 
+        // Egy legrövidebb út csúcsai (üres, ha nincs)
         public static LancoltLista<int> LegrovidebbUt(CsucsmatrixSulyozatlanEgeszGraf g, int honnan, int hova)
         {
-            int n = g.CsucsokSzama;
-            int[] elod = new int[n];
-            bool[] latott = new bool[n];
+            int n = g.CsucsokSzama;  // csúcsok száma
+            int[] elod = new int[n];  // elod[x]: honnan értük el x-et
+            bool[] latott = new bool[n];  // elért csúcsok
             for (int i = 0; i < n; i++)
             {
                 elod[i] = -1;
             }
             latott[honnan] = true;
-            Sor<int> S = new LancoltSor<int>();
+            Sor<int> S = new LancoltSor<int>();  // várakozó csúcsok
             S.Sorba(honnan);
             while (!S.Ures)
             {
-                int k = S.Sorbol();
+                int k = S.Sorbol();  // a feldolgozandó csúcs
                 g.Szomszedai(k).Bejar(x =>
                 {
                     if (!latott[x])
@@ -413,7 +448,7 @@ namespace OE.ALGA.Adatszerkezetek
                     }
                 });
             }
-            LancoltLista<int> ut = new LancoltLista<int>();
+            LancoltLista<int> ut = new LancoltLista<int>();  // az út csúcsai
             if (!latott[hova])
             {
                 return ut;

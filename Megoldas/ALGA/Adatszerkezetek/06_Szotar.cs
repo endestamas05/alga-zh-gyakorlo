@@ -2,12 +2,14 @@ using System;
 
 namespace OE.ALGA.Adatszerkezetek
 {
+    // Kulcs-érték pár
     public class SzotarElem<K, T>
     {
-        public K kulcs;
+        public K kulcs;  // a kulcs
 
-        public T tart;
+        public T tart;  // a kulcshoz tartozó érték
 
+        // Új kulcs-érték pár
         public SzotarElem(K kulcs, T tart)
         {
             this.kulcs = kulcs;
@@ -15,16 +17,18 @@ namespace OE.ALGA.Adatszerkezetek
         }
     }
 
+    // Hasító táblás szótár túlcsordulási listával
     public class HasitoSzotarTulcsordulasiTerulettel<K, T> : Szotar<K, T>
     {
-        private SzotarElem<K, T>?[] E;
-        private Func<K, int> h;
-        private Lista<SzotarElem<K, T>> U;
+        private SzotarElem<K, T>?[] E;  // hasító tábla (null = üres rés)
+        private Func<K, int> h;  // kulcs -> tömbindex
+        private Lista<SzotarElem<K, T>> U;  // túlcsordulási terület (ütköző elemek)
 
         // ZH GYAKORLÓ 6.5: az eredeti hasítófüggvény kell az átméretezéshez
-        private Func<K, int> eredetiHasito;
-        private bool atmeretezesAlatt;
+        private Func<K, int> eredetiHasito;  // a kapott hasítófüggvény (mod nélkül)
+        private bool atmeretezesAlatt;  // épp átméretezünk-e
 
+        // Üres szótár saját hasítófüggvénnyel
         public HasitoSzotarTulcsordulasiTerulettel(int meret, Func<K, int> hasitoFuggveny)
         {
             E = new SzotarElem<K, T>?[meret];
@@ -36,11 +40,13 @@ namespace OE.ALGA.Adatszerkezetek
             atmeretezesAlatt = false;
         }
 
+        // Üres szótár GetHashCode-dal
         public HasitoSzotarTulcsordulasiTerulettel(int meret)
             : this(meret, x => x!.GetHashCode())
         {
         }
 
+        // A kulcs eleme a tömbből vagy a listából (null = nincs)
         private SzotarElem<K, T>? KulcsKeres(K kulcs)
         {
             SzotarElem<K, T>? e = null;  // a találat (null = nincs)
@@ -63,16 +69,17 @@ namespace OE.ALGA.Adatszerkezetek
             return e;
         }
 
+        // Beírás vagy felülírás
         public void Beir(K kulcs, T ertek)
         {
-            SzotarElem<K, T>? meglevo = KulcsKeres(kulcs);
+            SzotarElem<K, T>? meglevo = KulcsKeres(kulcs);  // a már bent lévő elem
             if (meglevo != null)
             {
                 meglevo.tart = ertek;
             }
             else
             {
-                SzotarElem<K, T> uj = new SzotarElem<K, T>(kulcs, ertek);
+                SzotarElem<K, T> uj = new SzotarElem<K, T>(kulcs, ertek);  // az új elem
                 if (E[h(kulcs)] == null)
                 {
                     E[h(kulcs)] = uj;
@@ -90,9 +97,10 @@ namespace OE.ALGA.Adatszerkezetek
             }
         }
 
+        // A kulcshoz tartozó érték
         public T Kiolvas(K kulcs)
         {
-            SzotarElem<K, T>? meglevo = KulcsKeres(kulcs);
+            SzotarElem<K, T>? meglevo = KulcsKeres(kulcs);  // a már bent lévő elem
             if (meglevo != null)
             {
                 return meglevo.tart;
@@ -103,6 +111,7 @@ namespace OE.ALGA.Adatszerkezetek
             }
         }
 
+        // A kulcs törlése
         public void Torol(K kulcs)
         {
             if (kulcs == null)
@@ -110,14 +119,14 @@ namespace OE.ALGA.Adatszerkezetek
                 throw new HibasKulcsKivetel();
             }
 
-            SzotarElem<K, T>? x0 = E[h(kulcs)];
+            SzotarElem<K, T>? x0 = E[h(kulcs)];  // ami a kulcs saját helyén van
             if (x0 != null && Equals(x0.kulcs, kulcs))
             {
-                int hely = h(kulcs);
+                int hely = h(kulcs);  // a kulcs helye a tömbben
                 E[hely] = null;
 
                 // ZH GYAKORLÓ 6.4: egy ide hasító elem áthozása a listából
-                SzotarElem<K, T>? athozando = null;
+                SzotarElem<K, T>? athozando = null;  // a listából áthozandó elem
                 U.Bejar(x =>
                 {
                     if (athozando == null && h(x.kulcs) == hely)  // az első ide hasító elem
@@ -133,7 +142,7 @@ namespace OE.ALGA.Adatszerkezetek
             }
             else
             {
-                SzotarElem<K, T>? e = null;
+                SzotarElem<K, T>? e = null;  // a találat
                 U.Bejar(x =>
                 {
                     if (Equals(x.kulcs, kulcs))
@@ -155,19 +164,22 @@ namespace OE.ALGA.Adatszerkezetek
 
         // ================= ZH GYAKORLÓ 6.1 =================
 
+        // Az érték, vagy alap, ha nincs ilyen kulcs
         public T KiolvasVagyAlap(K kulcs, T alap)
         {
-            SzotarElem<K, T>? elem = KulcsKeres(kulcs);
+            SzotarElem<K, T>? elem = KulcsKeres(kulcs);  // a kulcs eleme
             return elem != null ? elem.tart : alap;
         }
 
+        // Elemek száma a listában
         public int TulcsordultDarab => U.Elemszam;
 
+        // A tömb foglalt réseinek aránya
         public double Toltottseg
         {
             get
             {
-                int foglalt = 0;
+                int foglalt = 0;  // foglalt rések száma
                 for (int i = 0; i < E.Length; i++)
                 {
                     if (E[i] != null)
@@ -179,6 +191,7 @@ namespace OE.ALGA.Adatszerkezetek
             }
         }
 
+        // Minden elem törlése
         public void Kiurit()
         {
             E = new SzotarElem<K, T>?[E.Length];
@@ -193,12 +206,13 @@ namespace OE.ALGA.Adatszerkezetek
             set { Beir(kulcs, value); }
         }
 
+        // Az összes kulcs
         public LancoltLista<K> Kulcsok()
         {
-            LancoltLista<K> kulcsok = new LancoltLista<K>();
+            LancoltLista<K> kulcsok = new LancoltLista<K>();  // az eredménylista
             for (int i = 0; i < E.Length; i++)
             {
-                SzotarElem<K, T>? elem = E[i];
+                SzotarElem<K, T>? elem = E[i];  // az i. rés eleme
                 if (elem != null)
                 {
                     kulcsok.Hozzafuz(elem.kulcs);
@@ -208,12 +222,13 @@ namespace OE.ALGA.Adatszerkezetek
             return kulcsok;
         }
 
+        // Az összes érték
         public LancoltLista<T> Ertekek()
         {
-            LancoltLista<T> ertekek = new LancoltLista<T>();
+            LancoltLista<T> ertekek = new LancoltLista<T>();  // az eredménylista
             for (int i = 0; i < E.Length; i++)
             {
-                SzotarElem<K, T>? elem = E[i];
+                SzotarElem<K, T>? elem = E[i];  // az i. rés eleme
                 if (elem != null)
                 {
                     ertekek.Hozzafuz(elem.tart);
@@ -225,9 +240,10 @@ namespace OE.ALGA.Adatszerkezetek
 
         // ================= ZH GYAKORLÓ 6.3 =================
 
+        // Az érték átírása f(érték)-re
         public void Modosit(K kulcs, Func<T, T> f)
         {
-            SzotarElem<K, T>? elem = KulcsKeres(kulcs);
+            SzotarElem<K, T>? elem = KulcsKeres(kulcs);  // a kulcs eleme
             if (elem == null)
             {
                 throw new HibasKulcsKivetel();
@@ -235,6 +251,7 @@ namespace OE.ALGA.Adatszerkezetek
             elem.tart = f(elem.tart);
         }
 
+        // Csak új kulcsot ír be; igaz, ha beírta
         public bool BeirHaNincs(K kulcs, T ertek)
         {
             if (KulcsKeres(kulcs) != null)
@@ -247,28 +264,30 @@ namespace OE.ALGA.Adatszerkezetek
 
         // ================= ZH GYAKORLÓ 6.4 =================
 
+        // A kulcs a tömbben van-e
         public bool TombbenVan(K kulcs)
         {
-            SzotarElem<K, T>? elem = E[h(kulcs)];
+            SzotarElem<K, T>? elem = E[h(kulcs)];  // ami a kulcs helyén van
             return elem != null && Equals(elem.kulcs, kulcs);  // csak a tömbbeli helyet nézi
         }
 
         // ================= ZH GYAKORLÓ 6.5 =================
 
+        // Új méretű tömb, minden elem újrahasítva
         public void Atmeretez(int ujMeret)
         {
             SzotarElem<K, T>?[] regiE = E;
-            Lista<SzotarElem<K, T>> regiU = U;
+            Lista<SzotarElem<K, T>> regiU = U;  // a régi lista
 
             E = new SzotarElem<K, T>?[ujMeret];
             U = new LancoltLista<SzotarElem<K, T>>();
-            Func<K, int> eredeti = eredetiHasito;
+            Func<K, int> eredeti = eredetiHasito;  // a mod nélküli hasítófüggvény
             h = x => ((eredeti(x) % E.Length) + E.Length) % E.Length;  // új méret -> új h
 
             atmeretezesAlatt = true;  // a visszaírás ne indítson újabb átméretezést
             for (int i = 0; i < regiE.Length; i++)
             {
-                SzotarElem<K, T>? elem = regiE[i];
+                SzotarElem<K, T>? elem = regiE[i];  // a régi tömb i. eleme
                 if (elem != null)
                 {
                     Beir(elem.kulcs, elem.tart);
@@ -281,15 +300,18 @@ namespace OE.ALGA.Adatszerkezetek
 
     // ================= ZH GYAKORLÓ 6.3 =================
 
+    // Szavak kezdőbetű szerint csoportosítva
     public class SzogyujtoSzotar : HasitoSzotarTulcsordulasiTerulettel<char, LancoltLista<string>>
     {
+        // Üres szógyűjtő
         public SzogyujtoSzotar(int meret) : base(meret)
         {
         }
 
+        // Szó felvétele a kezdőbetűje alá
         public void Felvesz(string szo)
         {
-            char kezdobetu = szo[0];
+            char kezdobetu = szo[0];  // a szó első betűje
             BeirHaNincs(kezdobetu, new LancoltLista<string>());  // első szó ezzel a betűvel -> új lista
             Kiolvas(kezdobetu).Hozzafuz(szo);
         }

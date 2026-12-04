@@ -2,18 +2,23 @@ using System;
 
 namespace OE.ALGA.Adatszerkezetek
 {
+    // Irányított él két egész csúcs között
     public class EgeszGrafEl : GrafEl<int>, IComparable<EgeszGrafEl>
     {
+        // Kiinduló csúcs
         public int Honnan { get; }
 
+        // Végpont
         public int Hova { get; }
 
+        // Új él
         public EgeszGrafEl(int honnan, int hova)
         {
             Honnan = honnan;
             Hova = hova;
         }
 
+        // Sorrend: előbb Honnan, aztán Hova
         public int CompareTo(EgeszGrafEl? other)
         {
             if (other == null)
@@ -28,27 +33,31 @@ namespace OE.ALGA.Adatszerkezetek
         }
     }
 
+    // Súlyozatlan gráf csúcsmátrixszal
     public class CsucsmatrixSulyozatlanEgeszGraf : SulyozatlanGraf<int, EgeszGrafEl>
     {
-        private int n;
+        private int n;  // csúcsok száma
         private bool[,] M;  // M[honnan, hova] = van-e él
 
+        // n csúcsú, él nélküli gráf
         public CsucsmatrixSulyozatlanEgeszGraf(int n)
         {
             this.n = n;
             M = new bool[n, n];
         }
 
+        // Csúcsok száma
         public int CsucsokSzama
         {
             get { return n; }
         }
 
+        // Élek száma (igaz cellák)
         public int ElekSzama
         {
             get
             {
-                int db = 0;
+                int db = 0;  // számláló
                 for (int i = 0; i < n; i++)
                 {
                     for (int j = 0; j < n; j++)
@@ -63,11 +72,12 @@ namespace OE.ALGA.Adatszerkezetek
             }
         }
 
+        // Az összes csúcs (0..n-1)
         public Halmaz<int> Csucsok
         {
             get
             {
-                FaHalmaz<int> csucsok = new FaHalmaz<int>();
+                FaHalmaz<int> csucsok = new FaHalmaz<int>();  // az eredményhalmaz
                 for (int i = 0; i < n; i++)
                 {
                     csucsok.Beszur(i);
@@ -76,11 +86,12 @@ namespace OE.ALGA.Adatszerkezetek
             }
         }
 
+        // Az összes él
         public Halmaz<EgeszGrafEl> Elek
         {
             get
             {
-                FaHalmaz<EgeszGrafEl> elek = new FaHalmaz<EgeszGrafEl>();
+                FaHalmaz<EgeszGrafEl> elek = new FaHalmaz<EgeszGrafEl>();  // az eredményhalmaz
                 for (int i = 0; i < n; i++)
                 {
                     for (int j = 0; j < n; j++)
@@ -95,19 +106,22 @@ namespace OE.ALGA.Adatszerkezetek
             }
         }
 
+        // Él felvétele
         public void UjEl(int honnan, int hova)
         {
             M[honnan, hova] = true;
         }
 
+        // Van-e ilyen él
         public bool VezetEl(int honnan, int hova)
         {
             return M[honnan, hova];
         }
 
+        // A csúcsból elérhető szomszédok
         public Halmaz<int> Szomszedai(int csucs)
         {
-            FaHalmaz<int> szomszedok = new FaHalmaz<int>();
+            FaHalmaz<int> szomszedok = new FaHalmaz<int>();  // az eredményhalmaz
             for (int j = 0; j < n; j++)
             {
                 if (M[csucs, j])  // a csúcs sora: kimenő élek
@@ -119,8 +133,10 @@ namespace OE.ALGA.Adatszerkezetek
         }
     }
 
+    // Szélességi és mélységi bejárás
     public static class GrafBejarasok
     {
+        // Szélességi bejárás startból; az elért csúcsok
         public static Halmaz<V> SzelessegiBejaras<V, E>(Graf<V, E> g, V start, Action<V> muvelet)
             where V : IComparable<V>
         {
@@ -132,7 +148,7 @@ namespace OE.ALGA.Adatszerkezetek
 
             while (!S.Ures)
             {
-                V k = S.Sorbol();
+                V k = S.Sorbol();  // a feldolgozandó csúcs
                 muvelet(k);
 
                 g.Szomszedai(k).Bejar(x =>
@@ -147,14 +163,16 @@ namespace OE.ALGA.Adatszerkezetek
             return F;
         }
 
+        // Mélységi bejárás startból; az elért csúcsok
         public static Halmaz<V> MelysegiBejaras<V, E>(Graf<V, E> g, V start, Action<V> muvelet)
             where V : IComparable<V>
         {
-            Halmaz<V> F = new FaHalmaz<V>();
+            Halmaz<V> F = new FaHalmaz<V>();  // elért csúcsok
             MelysegiBejarasRekurzio(g, start, F, muvelet);
             return F;
         }
 
+        // Mélységi bejárás rekurzív része k-ból
         public static void MelysegiBejarasRekurzio<V, E>(Graf<V, E> g, V k, Halmaz<V> F, Action<V> muvelet)
         {
             F.Beszur(k);  // előbb F-be, különben körben végtelen rekurzió

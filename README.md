@@ -8,7 +8,9 @@ Gyakorló feladatok az *Algoritmusok és adatszerkezetek* ZH-ra (1–6. és 10. 
 | --- | --- |
 | `FELADATOK.md` | A 35 feladat leírása (hetenként 5, a 4–5. a nehezebb), ellenőrző példákkal és lenyitható tippekkel. |
 | `Kezdo/` | **Ebben dolgozz.** Az ALGA projekt a labor megoldásaimmal (kiindulási állapot), mellette a `Tesztek` NUnit projekt. Megnyitás: `Kezdo/Kezdo.sln`. |
-| `Megoldas/` | **Megoldókulcs.** Ugyanez a projekt mind a 35 feladat megoldásával, végig *MIÉRT*-kommentekkel, és ugyanazokkal a tesztekkel, mind bekapcsolva (114 teszt, mind zöld). Megnyitás: `Megoldas/Megoldas.sln`. |
+| `Megoldas/` | **Megoldókulcs.** Ugyanez a projekt mind a 35 feladat megoldásával, rövid kommentekkel, és ugyanazokkal a tesztekkel, mind bekapcsolva (114 teszt, mind zöld). Megnyitás: `Megoldas/Megoldas.sln`. |
+
+Mindkét projektben minden osztály, metódus és property fölött egy rövid komment mondja meg, mit csinál, a mezők és helyi változók sorvégén pedig az, hogy mire valók.
 
 A megoldások a fájlokban `ZH GYAKORLÓ x.y` jelölésű blokkokban vannak, így könnyű megtalálni őket (pl. keresés: `ZH GYAKORLÓ 3.4`). Ahol egy feladat az ős minimális módosítását kérte (`virtual`, `protected`), ott ez is meg van jelölve.
 

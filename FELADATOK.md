@@ -6,6 +6,7 @@
 - Ha egy kivétel már szerepel az `ADT.cs`-ben, azt használd. Új kivétel: üres `public class X : Exception { }` ugyanabban a fájlban és névtérben.
 - Ha leszármazottban kell felülírni valamit, az ősön a minimális módosítás megengedett: `virtual` a metódusra, `protected` a mezőre.
 - Minden feladat mellett ott a **teszt kapcsolója** (pl. `F3_1`). A `Kezdo/Tesztek/Tesztek.csproj` fájlban kapcsold be, ha megoldottad (lásd `README.md`).
+- A kiinduló kódban minden osztály, metódus, property, mező és helyi változó mellett rövid komment áll arról, mire való. Ha nem tudod, mit tárol egy mező (pl. `n`, `E`, `U`), ott nézd meg.
 - Fordítható, részben kész megoldás többet ér, mint egy félbehagyott teljes. Minden részfeladat után fordíts.
 
 ---
