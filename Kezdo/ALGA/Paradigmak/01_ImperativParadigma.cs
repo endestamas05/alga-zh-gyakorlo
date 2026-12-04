@@ -1,22 +1,19 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 
 namespace OE.ALGA.Paradigmak
 {
-    // 1. Feladat: IVégrehajtható interfész
     public interface IVegrehajthato
     {
         void Vegrehajtas();
     }
 
-    // 3. Feladat: IFüggő interfész
     public interface IFuggo
     {
         bool FuggosegTeljesul { get; }
     }
 
-    // Kivétel osztály a 2.c feladathoz
     public class TaroloMegteltKivetel : Exception
     {
         public TaroloMegteltKivetel()
@@ -28,11 +25,10 @@ namespace OE.ALGA.Paradigmak
         }
     }
 
-    // 2. Feladat: FeladatTarolo<T> osztály
     public class FeladatTarolo<T> : IEnumerable<T> where T : IVegrehajthato
     {
         protected T[] tarolo;
-        protected int n;
+        protected int n;  // elemek száma = első szabad hely
 
         public FeladatTarolo(int db)
         {
@@ -42,7 +38,7 @@ namespace OE.ALGA.Paradigmak
 
         public void Felvesz(T p)
         {
-            if (n >= tarolo.Length)
+            if (n >= tarolo.Length)  // tele van
             {
                 throw new TaroloMegteltKivetel();
             }
@@ -52,13 +48,12 @@ namespace OE.ALGA.Paradigmak
 
         public virtual void MindentVegrehajt()
         {
-            for (int i = 0; i < n; i++)
+            for (int i = 0; i < n; i++)  // csak a valódi n elem
             {
                 tarolo[i].Vegrehajtas();
             }
         }
 
-        // 5. Feladat: Bejáró létrehozása
         public virtual IEnumerator<T> GetEnumerator()
         {
             return new FeladatTaroloBejaro<T>(tarolo, n);
@@ -70,7 +65,6 @@ namespace OE.ALGA.Paradigmak
         }
     }
 
-    // 4. Feladat: FuggoFeladatTarolo<T>
     public class FuggoFeladatTarolo<T> : FeladatTarolo<T> where T : IVegrehajthato, IFuggo
     {
         public FuggoFeladatTarolo(int meret) : base(meret)
@@ -81,7 +75,7 @@ namespace OE.ALGA.Paradigmak
         {
             for (int i = 0; i < n; i++)
             {
-                if (tarolo[i].FuggosegTeljesul)
+                if (tarolo[i].FuggosegTeljesul)  // csak a teljesülők
                 {
                     tarolo[i].Vegrehajtas();
                 }
@@ -89,7 +83,6 @@ namespace OE.ALGA.Paradigmak
         }
     }
 
-    // 5. Feladat: Bejáró osztály
     public class FeladatTaroloBejaro<T> : IEnumerator<T> where T : IVegrehajthato
     {
         private T[] tarolo;
@@ -100,7 +93,7 @@ namespace OE.ALGA.Paradigmak
         {
             this.tarolo = tarolo;
             this.n = n;
-            this.aktualisIndex = -1;
+            this.aktualisIndex = -1;  // az első MoveNext lépteti 0-ra
         }
 
         public T Current => tarolo[aktualisIndex];
@@ -109,7 +102,7 @@ namespace OE.ALGA.Paradigmak
 
         public virtual bool MoveNext()
         {
-            if (aktualisIndex < n - 1)
+            if (aktualisIndex < n - 1)  // van még elem?
             {
                 aktualisIndex++;
                 return true;

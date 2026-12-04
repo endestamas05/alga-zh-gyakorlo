@@ -1,18 +1,14 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 
 namespace OE.ALGA.Adatszerkezetek
 {
-    // ==========================================
-    // 1. Feladat: LÁNCELEM (A láncolt adatszerkezetek építőköve)
-    // ==========================================
     public class LancElem<T>
     {
-        public T tart;           // Az eltárolt adat
-        public LancElem<T> kov;  // Mutató a következő láncelemre
+        public T tart;
+        public LancElem<T> kov;
 
-        // Konstruktor, hogy ne lehessen üres (tartalom nélküli) elemet létrehozni
         public LancElem(T tart, LancElem<T> kov)
         {
             this.tart = tart;
@@ -20,38 +16,31 @@ namespace OE.ALGA.Adatszerkezetek
         }
     }
 
-    // ==========================================
-    // 2. Feladat: LÁNCOLT VEREM (LIFO - Last In, First Out)
-    // ==========================================
     public class LancoltVerem<T> : Verem<T>
     {
-        private LancElem<T> fej; // A verem tetejére mutat
+        private LancElem<T> fej;
 
         public bool Ures => fej == null;
 
         public LancoltVerem()
         {
-            fej = null; // Kezdetben üres a lánc
+            fej = null;
         }
 
-        // Elem betétele a verem tetejére (a lánc elejére szúrjuk be)
         public void Verembe(T ertek)
         {
-            // Az új elem "kov" mutatója a régi fejre mutat, és az új elem lesz az új fej
-            fej = new LancElem<T>(ertek, fej);
+            fej = new LancElem<T>(ertek, fej);  // az új elem lesz a lánc eleje
         }
 
-        // Elem kivétele a verem tetejéről
         public T Verembol()
         {
             if (Ures) throw new NincsElemKivetel();
 
-            T temp = fej.tart; // Kimentjük a legfelső értéket
-            fej = fej.kov;     // A fejet átállítjuk a következő elemre (ezzel a régit "eldobjuk")
+            T temp = fej.tart;
+            fej = fej.kov;
             return temp;
         }
 
-        // Legfelső elem lekérdezése kivétel nélkül
         public T Felso()
         {
             if (Ures) throw new NincsElemKivetel();
@@ -59,13 +48,10 @@ namespace OE.ALGA.Adatszerkezetek
         }
     }
 
-    // ==========================================
-    // 3. Feladat: LÁNCOLT SOR (FIFO - First In, First Out)
-    // ==========================================
     public class LancoltSor<T> : Sor<T>
     {
-        private LancElem<T> fej;  // Innen veszünk ki (a lánc eleje)
-        private LancElem<T> vege; // Ide rakunk be (a lánc vége, így gyors a beszúrás O(1))
+        private LancElem<T> fej;
+        private LancElem<T> vege;
 
         public bool Ures => fej == null;
 
@@ -75,39 +61,35 @@ namespace OE.ALGA.Adatszerkezetek
             vege = null;
         }
 
-        // Elem betétele a sor végére
         public void Sorba(T ertek)
         {
-            LancElem<T> uj = new LancElem<T>(ertek, null); // Az új elem lesz az utolsó, tehát a "kov" null
+            LancElem<T> uj = new LancElem<T>(ertek, null);
 
             if (Ures)
             {
-                fej = uj; // Ha üres volt, ez az egyetlen elem, tehát ez a fej is
+                fej = uj;
             }
             else
             {
-                vege.kov = uj; // A jelenlegi utolsó elem mögé kötjük az újat
+                vege.kov = uj;  // a végére fűzzük
             }
-            vege = uj; // Frissítjük a vége mutatót az új elemre
+            vege = uj;
         }
 
-        // Elem kivétele a sor elejéről
         public T Sorbol()
         {
             if (Ures) throw new NincsElemKivetel();
 
             T temp = fej.tart;
-            fej = fej.kov; // A fejet léptetjük a következőre
+            fej = fej.kov;
 
-            // Ha a kivétel után kiürült a sor, a "vege" mutatót is null-ra kell állítani!
             if (fej == null)
             {
-                vege = null;
+                vege = null;  // kiürült a sor
             }
             return temp;
         }
 
-        // Első elem lekérdezése kivétel nélkül
         public T Elso()
         {
             if (Ures) throw new NincsElemKivetel();
@@ -115,14 +97,10 @@ namespace OE.ALGA.Adatszerkezetek
         }
     }
 
-    // ==========================================
-    // 4. Feladat: LÁNCOLT LISTA
-    // ==========================================
     public class LancoltLista<T> : Lista<T>, IEnumerable<T>
     {
         private LancElem<T> fej;
 
-        // Az elemszámot dinamikusan számoljuk ki (végiglépkedünk a láncon)
         public int Elemszam
         {
             get
@@ -143,7 +121,6 @@ namespace OE.ALGA.Adatszerkezetek
             fej = null;
         }
 
-        // PRIVÁT SEGÉDMETÓDUS: Adott indexű (0-tól induló) láncelem megkeresése
         private LancElem<T> ElemKereses(int index)
         {
             if (index < 0) throw new HibasIndexKivetel();
@@ -151,14 +128,12 @@ namespace OE.ALGA.Adatszerkezetek
             LancElem<T> p = fej;
             int i = 0;
 
-            // Lépkedünk előre, amíg el nem érjük az indexet, vagy a lánc végét
-            while (p != null && i < index)
+            while (p != null && i < index)  // index lépés előre
             {
                 p = p.kov;
                 i++;
             }
 
-            // Ha p null lett, az index túlmutat a lista méretén
             if (p == null) throw new HibasIndexKivetel();
 
             return p;
@@ -174,7 +149,6 @@ namespace OE.ALGA.Adatszerkezetek
             ElemKereses(index).tart = ertek;
         }
 
-        // Hozzáfűzés a lánc végére
         public void Hozzafuz(T ertek)
         {
             LancElem<T> uj = new LancElem<T>(ertek, null);
@@ -185,83 +159,59 @@ namespace OE.ALGA.Adatszerkezetek
             }
             else
             {
-                // Elmegyünk a legutolsó elemig
                 LancElem<T> p = fej;
-                while (p.kov != null)
+                while (p.kov != null)  // az utolsó elemig megyünk
                 {
                     p = p.kov;
                 }
-                p.kov = uj; // Hozzákötjük a lánc végéhez
+                p.kov = uj;
             }
         }
 
-        // Beszúrás adott indexre
         public void Beszur(int index, T ertek)
         {
-            if (index == 0) // Beszúrás a lánc elejére
+            if (index == 0)
             {
                 fej = new LancElem<T>(ertek, fej);
             }
-            else // Beszúrás a lánc belsejébe vagy végére
+            else
             {
-                LancElem<T> elozo = ElemKereses(index - 1); // Megkeressük a megelőző elemet
-                // Az új elem "kov" mutatója a megelőző eddigi következőjére mutat
-                elozo.kov = new LancElem<T>(ertek, elozo.kov);
+                LancElem<T> elozo = ElemKereses(index - 1);
+                elozo.kov = new LancElem<T>(ertek, elozo.kov);  // befűzés az elozo után
             }
         }
-        // ==========================================
-        // Láncolt lista megadott tartalmú elemeinek törlése (Jegyzet szerinti algoritmus 5.8)
-        // ==========================================
+
         public void Torol(T ertek)
         {
-            // p: az aktuálisan vizsgált elem (kezdetben a fej)
             LancElem<T> p = fej;
+            LancElem<T> e = null;  // a p előtti elem
 
-            // e: a 'p' előtti elem (kezdetben null/üres, mert a fejnek nincs megelőzője)
-            LancElem<T> e = null;
-
-            // Generikus típusok (T) biztonságos összehasonlításához szükséges eszköz, 
-            // mivel a sima == vagy != operátor referenciatípusoknál nem az értéket vizsgálná.
             var comparer = EqualityComparer<T>.Default;
 
-            // Külső ciklus: addig fut, amíg a lista végére nem érünk (hátultesztelő)
             do
             {
-                // Belső ciklus: Keresés
-                // Addig megyünk előre, amíg van elem (p != null) ÉS az elem tartalma NEM egyezik a törlendővel
                 while (p != null && !comparer.Equals(p.tart, ertek))
                 {
-                    e = p;       // Az aktuális elem lesz az "előző"
-                    p = p.kov;   // Lépünk a következő elemre
+                    e = p;
+                    p = p.kov;
                 }
 
-                // Ha a keresés után a 'p' nem null, az azt jelenti, hogy megtaláltuk a törlendő elemet
                 if (p != null)
                 {
-                    // q: a törlendő elem (p) utáni elem (ezt fogjuk bekötni a törlendő helyére)
                     LancElem<T> q = p.kov;
 
-                    // Ha 'e' null, az azt jelenti, hogy rögtön a lista legelső elemét (fej) kell törölni
                     if (e == null)
                     {
-                        fej = q; // A fej mostantól a második elemre (q) mutat
+                        fej = q;
                     }
                     else
                     {
-                        // Ha a lista belsejében vagyunk, az előző elem (e) "következő" mutatóját
-                        // átugratjuk a törlendő elemen (p), és rákötjük a q-ra. Ezzel kifűzzük a p-t.
-                        e.kov = q;
+                        e.kov = q;  // p kifűzése
                     }
 
-                    // (A pszeudókód szerinti Felszabadít(p) lépést a C# Garbage Collector-a automatikusan 
-                    // elvégzi, amint az elemre már nem mutat hivatkozás, így azzal itt nincs dolgunk.)
-
-                    // A 'p' mutatót ráállítjuk a kifűzött elem utáni elemre (q), 
-                    // hogy onnan folytathassuk a keresést az esetleges további egyezések után.
                     p = q;
                 }
-
-            } while (p != null); // Addig ismételjük, amíg el nem érjük a lista legvégét
+            } while (p != null);
         }
 
         public void Bejar(Action<T> muvelet)
@@ -270,11 +220,10 @@ namespace OE.ALGA.Adatszerkezetek
             while (p != null)
             {
                 muvelet(p.tart);
-                p = p.kov;
+                p = p.kov;  // továbblépés
             }
         }
 
-        // --- C# beépített bejáró (IEnumerable<T>) megvalósítása ---
         public IEnumerator<T> GetEnumerator()
         {
             return new LancoltListaBejaro<T>(fej);
@@ -286,16 +235,14 @@ namespace OE.ALGA.Adatszerkezetek
         }
     }
 
-    // ==========================================
-    // 5. Feladat: LÁNCOLT LISTA BEJÁRÓ (IEnumerator)
-    // ==========================================
     public class LancoltListaBejaro<T> : IEnumerator<T>
     {
         private LancElem<T> fej;
         private LancElem<T> aktualisElem;
-        private bool indult; // Nyilvántartja, hogy elkezdtük-e már a bejárást
+        private bool indult;
 
         public T Current => aktualisElem.tart;
+
         object IEnumerator.Current => Current;
 
         public LancoltListaBejaro(LancElem<T> fej)
@@ -309,17 +256,13 @@ namespace OE.ALGA.Adatszerkezetek
         {
             if (!indult)
             {
-                // Első lépés: ráállunk a fejre
-                aktualisElem = fej;
+                aktualisElem = fej;  // első hívás: az első elemre állunk
                 indult = true;
             }
             else if (aktualisElem != null)
             {
-                // További lépések: megyünk a következő elemre
                 aktualisElem = aktualisElem.kov;
             }
-
-            // Ha van aktuális elem, akkor sikeres volt a lépés (true)
             return aktualisElem != null;
         }
 
@@ -331,7 +274,6 @@ namespace OE.ALGA.Adatszerkezetek
 
         public void Dispose()
         {
-            // Nincs nem felügyelt erőforrás
         }
     }
 }

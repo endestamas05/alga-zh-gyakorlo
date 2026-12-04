@@ -1,26 +1,15 @@
-﻿using System;
+using System;
 
 namespace OE.ALGA.Adatszerkezetek
 {
-    /// <summary>
-    /// A bináris keresőfa egyetlen csomópontját képviselő generikus osztály.
-    /// A T típusnak meg kell valósítania az IComparable megkötést az összehasonlíthatóság miatt.
-    /// </summary>
     public class FaElem<T> where T : IComparable<T>
     {
-        // A csomópontban tárolt érték
         public T Tartalom { get; set; }
 
-        // Mutató a bal oldali gyermekcsomópontra (kisebb értékek)
         public FaElem<T> Bal { get; set; }
 
-        // Mutató a jobb oldali gyermekcsomópontra (nagyobb értékek)
         public FaElem<T> Jobb { get; set; }
 
-        /// <summary>
-        /// Konstruktor, amely beállítja a tárolandó értéket, 
-        /// a gyermekek mutatóit pedig kezdetben null-ra állítja.
-        /// </summary>
         public FaElem(T tartalom)
         {
             Tartalom = tartalom;
@@ -29,81 +18,48 @@ namespace OE.ALGA.Adatszerkezetek
         }
     }
 
-    /// <summary>
-    /// A Bináris Keresőfa (BST) alapján működő Halmaz adatszerkezet.
-    /// Implementálja az OE.ALGA.Halmaz<T> interfészt.
-    /// </summary>
     public class FaHalmaz<T> : Halmaz<T> where T : IComparable<T>
     {
-        // A fa legfelső eleme, a gyökércsomópont
         private FaElem<T> gyoker;
 
-        /// <summary>
-        /// Konstruktor: üres fa létrehozása.
-        /// </summary>
         public FaHalmaz()
         {
             gyoker = null;
         }
 
-        #region Beszúrás (Beszur)
-
-        /// <summary>
-        /// Új elem beszúrása a halmazba (Halmaz<T> interfész tagja).
-        /// </summary>
         public void Beszur(T ertek)
         {
-            // A rekurzív hívás visszatérési értéke lesz az új (vagy módosított) gyökér
             gyoker = BeszurRekurziv(gyoker, ertek);
         }
 
-        /// <summary>
-        /// Rekurzív segédmetódus a beszúráshoz. Megkeresi az új elem megfelelő helyét.
-        /// </summary>
         private FaElem<T> BeszurRekurziv(FaElem<T> elem, T ertek)
         {
-            // Bázisest: Ha elértünk egy üres pozíciót (null), ott létrehozzuk az új csomópontot
             if (elem == null)
             {
-                return new FaElem<T>(ertek);
+                return new FaElem<T>(ertek);  // üres hely -> ide kerül
             }
 
-            // Összehasonlítjuk a beszúrandó értéket az aktuális csomópont tartalmával
             int komparalas = ertek.CompareTo(elem.Tartalom);
 
             if (komparalas < 0)
             {
-                // Ha a beszúrandó érték kisebb, a bal részfába szúrjuk be
-                elem.Bal = BeszurRekurziv(elem.Bal, ertek);
+                elem.Bal = BeszurRekurziv(elem.Bal, ertek);  // kisebb -> balra
             }
             else if (komparalas > 0)
             {
-                // Ha a beszúrandó érték nagyobb, a jobb részfába szúrjuk be
-                elem.Jobb = BeszurRekurziv(elem.Jobb, ertek);
+                elem.Jobb = BeszurRekurziv(elem.Jobb, ertek);  // nagyobb -> jobbra
             }
-            // Ha komparalas == 0 (az érték már létezik), halmaz tulajdonság miatt nem szúrjuk be újra!
 
             return elem;
         }
 
-        #endregion
-
-        #region Keresés (Eleme)
-
-        /// <summary>
-        /// Megvizsgálja, hogy egy adott érték szerepel-e a halmazban (Halmaz<T> interfész tagja).
-        /// </summary>
         public bool Eleme(T ertek)
         {
             return ElemeRekurziv(gyoker, ertek);
         }
 
-        /// <summary>
-        /// Rekurzív kereső funkció, amely a BST tulajdonságait használja a logaritmikus kereséshez.
-        /// </summary>
         private bool ElemeRekurziv(FaElem<T> elem, T ertek)
         {
-            // Bázisest: Ha elértünk egy null mutatót, az elem nincs a fában
             if (elem == null)
             {
                 return false;
@@ -113,38 +69,23 @@ namespace OE.ALGA.Adatszerkezetek
 
             if (komparalas == 0)
             {
-                // Megtaláltuk az elemet
                 return true;
             }
             if (komparalas < 0)
             {
-                // Kisebb érték esetén a bal részfában keresünk tovább
-                return ElemeRekurziv(elem.Bal, ertek);
+                return ElemeRekurziv(elem.Bal, ertek);  // kisebb -> csak balra lehet
             }
 
-            // Nagyobb érték esetén a jobb részfában keresünk tovább
             return ElemeRekurziv(elem.Jobb, ertek);
         }
 
-        #endregion
-
-        #region Törlés (Torol)
-
-        /// <summary>
-        /// Elem eltávolítása a halmazból (Halmaz<T> interfész tagja).
-        /// </summary>
         public void Torol(T ertek)
         {
             gyoker = TorolRekurziv(gyoker, ertek);
         }
 
-        /// <summary>
-        /// Rekurzív törlő metódus, amely kezeli a 0, 1 és 2 gyermekkel rendelkező csomópontok törlését.
-        /// Nem létező elem esetén NincsElemKivetel-t dob a jegyzet előírása szerint.
-        /// </summary>
         private FaElem<T> TorolRekurziv(FaElem<T> elem, T ertek)
         {
-            // Bázisest: Ha a fa üres vagy nem találtuk meg a törlendő elemet
             if (elem == null)
             {
                 throw new NincsElemKivetel();
@@ -162,35 +103,23 @@ namespace OE.ALGA.Adatszerkezetek
             }
             else
             {
-                // Megtaláltuk a törlendő csomópontot
-
-                // 1. és 2. eset: A csomópontnak legfeljebb egy gyermeke van
                 if (elem.Bal == null)
                 {
-                    // Ha nincs bal gyermeke, a jobb gyermek veszi át a helyét (ami lehet null is)
-                    return elem.Jobb;
+                    return elem.Jobb;  // 0 vagy 1 gyerek: a gyerek kerül a helyére
                 }
                 if (elem.Jobb == null)
                 {
-                    // Ha nincs jobb gyermeke, a bal gyermek veszi át a helyét
                     return elem.Bal;
                 }
 
-                // 3. eset: A csomópontnak két gyermeke van
-                // Megkeressük a jobb oldali részfa legkisebb elemét (inorder rákövetkező)
-                elem.Tartalom = LegkisebbErtek(elem.Jobb);
+                elem.Tartalom = LegkisebbErtek(elem.Jobb);  // 2 gyerek: jobb részfa legkisebbje jön ide
 
-                // Eltávolítjuk a jobb oldali részfából a helyettesítésre használt elemet
-                elem.Jobb = TorolRekurziv(elem.Jobb, elem.Tartalom);
+                elem.Jobb = TorolRekurziv(elem.Jobb, elem.Tartalom);  // az átmásolt eredeti törlése
             }
 
             return elem;
         }
 
-        /// <summary>
-        /// Segédmetódus a törléshez: megkeresi a megadott részfa legkisebb értékét 
-        /// (mindig a legbaloldalibb elemet követve).
-        /// </summary>
         private T LegkisebbErtek(FaElem<T> elem)
         {
             T min = elem.Tartalom;
@@ -202,37 +131,24 @@ namespace OE.ALGA.Adatszerkezetek
             return min;
         }
 
-        #endregion
-
-        #region Halmaz bejárása (Bejar)
-
-        /// <summary>
-        /// A halmaz elemeinek bejárása (Halmaz<T> interfész tagja).
-        /// A jegyzet specifikációja alapján a standard Bejar metódus Preorder bejárást végez.
-        /// </summary>
         public void Bejar(Action<T> akcio)
         {
             PreorderBejaras(akcio);
         }
 
-        #endregion
-
-        #region ZH GYAKORLÓ 5.1
-
+        // ================= ZH GYAKORLÓ 5.1 =================
         public int Elemszam()
         {
             return ReszfaElemszam(gyoker);
         }
 
-        // MIÉRT statikus: nem használja a FaHalmaz mezőit, csak a kapott részfát (a jegyzet mintája).
         private static int ReszfaElemszam(FaElem<T>? p)
         {
             if (p == null)
             {
-                return 0;   // üres részfa
+                return 0;
             }
-            // MIÉRT 1 + bal + jobb: maga a csúcs, plusz a két részfája elemei.
-            return 1 + ReszfaElemszam(p.Bal) + ReszfaElemszam(p.Jobb);
+            return 1 + ReszfaElemszam(p.Bal) + ReszfaElemszam(p.Jobb);  // önmaga + a két részfa
         }
 
         public int Magassag()
@@ -244,9 +160,9 @@ namespace OE.ALGA.Adatszerkezetek
         {
             if (p == null)
             {
-                return 0;   // MIÉRT 0: a feladat szerint az üres fa 0, az egyetlen elem 1 magas
+                return 0;
             }
-            return 1 + Math.Max(ReszfaMagassag(p.Bal), ReszfaMagassag(p.Jobb));
+            return 1 + Math.Max(ReszfaMagassag(p.Bal), ReszfaMagassag(p.Jobb));  // a magasabb részfa + 1
         }
 
         public T Minimum()
@@ -255,9 +171,8 @@ namespace OE.ALGA.Adatszerkezetek
             {
                 throw new NincsElemKivetel();
             }
-            // MIÉRT mindig balra: a keresőfa-tulajdonság miatt a legkisebb elem a bal szélen van.
             FaElem<T> p = gyoker;
-            while (p.Bal != null)
+            while (p.Bal != null)  // a legbaloldalibb
             {
                 p = p.Bal;
             }
@@ -271,17 +186,14 @@ namespace OE.ALGA.Adatszerkezetek
                 throw new NincsElemKivetel();
             }
             FaElem<T> p = gyoker;
-            while (p.Jobb != null)
+            while (p.Jobb != null)  // a legjobboldalibb
             {
                 p = p.Jobb;
             }
             return p.Tartalom;
         }
 
-        #endregion
-
-        #region ZH GYAKORLÓ 5.2
-
+        // ================= ZH GYAKORLÓ 5.2 =================
         public int LevelekSzama()
         {
             return ReszfaLevelek(gyoker);
@@ -293,9 +205,9 @@ namespace OE.ALGA.Adatszerkezetek
             {
                 return 0;
             }
-            if (p.Bal == null && p.Jobb == null)
+            if (p.Bal == null && p.Jobb == null)  // levél
             {
-                return 1;   // levél: nincs gyereke
+                return 1;
             }
             return ReszfaLevelek(p.Bal) + ReszfaLevelek(p.Jobb);
         }
@@ -305,16 +217,15 @@ namespace OE.ALGA.Adatszerkezetek
             return ReszfaSzinten(gyoker, szint);
         }
 
-        // MIÉRT csökkentjük a szintet: a gyerek részfájában ugyanaz a csúcs eggyel kisebb mélységben van.
         private static int ReszfaSzinten(FaElem<T>? p, int szint)
         {
             if (p == null || szint < 0)
             {
                 return 0;
             }
-            if (szint == 0)
+            if (szint == 0)  // ezen a szinten vagyunk
             {
-                return 1;   // ez a csúcs pont a keresett szinten van
+                return 1;
             }
             return ReszfaSzinten(p.Bal, szint - 1) + ReszfaSzinten(p.Jobb, szint - 1);
         }
@@ -323,9 +234,7 @@ namespace OE.ALGA.Adatszerkezetek
         {
             T[] tomb = new T[Elemszam()];
             int i = 0;
-            // MIÉRT inorder: keresőfán az inorder bejárás növekvő sorrendet ad.
-            //   A lambda bezárja az i változót, így minden hívás a következő cellába ír.
-            InorderBejaras(x =>
+            InorderBejaras(x =>  // inorder = növekvő sorrend
             {
                 tomb[i] = x;
                 i++;
@@ -333,10 +242,7 @@ namespace OE.ALGA.Adatszerkezetek
             return tomb;
         }
 
-        #endregion
-
-        #region ZH GYAKORLÓ 5.3
-
+        // ================= ZH GYAKORLÓ 5.3 =================
         public void IntervallumBejaras(T also, T felso, Action<T> muvelet)
         {
             ReszfaIntervallum(gyoker, also, felso, muvelet);
@@ -348,15 +254,13 @@ namespace OE.ALGA.Adatszerkezetek
             {
                 return;
             }
-            // MIÉRT csak akkor megyünk balra, ha also < p: különben a bal részfa minden eleme
-            //   (ami p-nél kisebb) az intervallum alatt van, fölösleges bejárni.
-            if (also.CompareTo(p.Tartalom) < 0)
+            if (also.CompareTo(p.Tartalom) < 0)  // balra csak akkor, ha ott lehet még jó elem
             {
                 ReszfaIntervallum(p.Bal, also, felso, muvelet);
             }
             if (also.CompareTo(p.Tartalom) <= 0 && p.Tartalom.CompareTo(felso) <= 0)
             {
-                muvelet(p.Tartalom);   // MIÉRT itt (bal és jobb között): így marad növekvő a sorrend
+                muvelet(p.Tartalom);
             }
             if (p.Tartalom.CompareTo(felso) < 0)
             {
@@ -368,7 +272,6 @@ namespace OE.ALGA.Adatszerkezetek
         {
             FaElem<T>? p = gyoker;
             int melyseg = 0;
-            // MIÉRT ciklus: a keresés egyetlen gyökértől lefelé haladó út, minden lépés +1 szint.
             while (p != null)
             {
                 int c = ertek.CompareTo(p.Tartalom);
@@ -376,16 +279,13 @@ namespace OE.ALGA.Adatszerkezetek
                 {
                     return melyseg;
                 }
-                p = c < 0 ? p.Bal : p.Jobb;
+                p = c < 0 ? p.Bal : p.Jobb;  // keresés lefelé, közben számolunk
                 melyseg++;
             }
             throw new NincsElemKivetel();
         }
 
-        #endregion
-
-        #region ZH GYAKORLÓ 5.4
-
+        // ================= ZH GYAKORLÓ 5.4 =================
         public T KovetkezoNagyobb(T ertek)
         {
             FaElem<T>? p = gyoker;
@@ -394,14 +294,11 @@ namespace OE.ALGA.Adatszerkezetek
             {
                 if (ertek.CompareTo(p.Tartalom) < 0)
                 {
-                    // MIÉRT jelölt és balra: p nagyobb az értéknél, tehát lehet a válasz,
-                    //   de a bal részfájában lehet nála kisebb, ami még mindig nagyobb az értéknél.
-                    jelolt = p;
+                    jelolt = p;  // nagyobb -> jelölt, balra keresünk kisebbet
                     p = p.Bal;
                 }
                 else
                 {
-                    // MIÉRT jobbra: p <= ertek, tehát se p, se a bal részfája nem lehet a válasz.
                     p = p.Jobb;
                 }
             }
@@ -417,8 +314,6 @@ namespace OE.ALGA.Adatszerkezetek
             return KiegyensulyozottMagassag(gyoker) != -1;
         }
 
-        // MIÉRT -1 jelzés: így egyetlen bejárással (O(n)) kapjuk meg a magasságot ÉS a választ.
-        //   Ha a magasságot minden csúcsnál külön számolnánk, O(n²) lenne.
         private static int KiegyensulyozottMagassag(FaElem<T>? p)
         {
             if (p == null)
@@ -435,22 +330,18 @@ namespace OE.ALGA.Adatszerkezetek
             {
                 return -1;
             }
-            if (Math.Abs(bal - jobb) > 1)
+            if (Math.Abs(bal - jobb) > 1)  // -1 = nem kiegyensúlyozott
             {
                 return -1;
             }
             return 1 + Math.Max(bal, jobb);
         }
 
-        #endregion
-
-        #region ZH GYAKORLÓ 5.5
-
+        // ================= ZH GYAKORLÓ 5.5 =================
         public FaHalmaz<T> Unio(FaHalmaz<T> masik)
         {
             FaHalmaz<T> eredmeny = new FaHalmaz<T>();
-            // MIÉRT elég Beszur-ni: a halmaz a duplikátumot magától kihagyja.
-            Bejar(x => eredmeny.Beszur(x));
+            Bejar(x => eredmeny.Beszur(x));  // halmaz: a duplikátum nem kerül be kétszer
             masik.Bejar(x => eredmeny.Beszur(x));
             return eredmeny;
         }
@@ -483,8 +374,6 @@ namespace OE.ALGA.Adatszerkezetek
 
         public int TorolHa(Func<T, bool> feltetel)
         {
-            // MIÉRT előbb gyűjtünk: bejárás közben törölve a mutatók átállnának,
-            //   és a bejárás kihagyhatna vagy kétszer érinthetne elemeket.
             LancoltLista<T> torlendok = new LancoltLista<T>();
             Bejar(x =>
             {
@@ -494,7 +383,7 @@ namespace OE.ALGA.Adatszerkezetek
                 }
             });
             int db = 0;
-            torlendok.Bejar(x =>
+            torlendok.Bejar(x =>  // bejárás közben nem törlünk, ezért előbb gyűjtjük
             {
                 Torol(x);
                 db++;
@@ -502,13 +391,6 @@ namespace OE.ALGA.Adatszerkezetek
             return db;
         }
 
-        #endregion
-
-        #region Fa Bejárások (Preorder, Inorder, Postorder)
-
-        /// <summary>
-        /// Preorder bejárás: Gyökér -> Bal részfa -> Jobb részfa.
-        /// </summary>
         public void PreorderBejaras(Action<T> akcio)
         {
             PreorderRekurziv(gyoker, akcio);
@@ -518,16 +400,12 @@ namespace OE.ALGA.Adatszerkezetek
         {
             if (elem != null)
             {
-                akcio(elem.Tartalom);              // Gyökér feldolgozása
-                PreorderRekurziv(elem.Bal, akcio);  // Bal részfa bejárása
-                PreorderRekurziv(elem.Jobb, akcio); // Jobb részfa bejárása
+                akcio(elem.Tartalom);  // preorder: gyökér, bal, jobb
+                PreorderRekurziv(elem.Bal, akcio);
+                PreorderRekurziv(elem.Jobb, akcio);
             }
         }
 
-        /// <summary>
-        /// Inorder bejárás: Bal részfa -> Gyökér -> Jobb részfa.
-        /// Ez a bejárási mód növekvő sorrendben dolgozza fel a keresőfa elemeit.
-        /// </summary>
         public void InorderBejaras(Action<T> akcio)
         {
             InorderRekurziv(gyoker, akcio);
@@ -537,15 +415,12 @@ namespace OE.ALGA.Adatszerkezetek
         {
             if (elem != null)
             {
-                InorderRekurziv(elem.Bal, akcio);   // Bal részfa bejárása
-                akcio(elem.Tartalom);              // Gyökér feldolgozása
-                InorderRekurziv(elem.Jobb, akcio);  // Jobb részfa bejárása
+                InorderRekurziv(elem.Bal, akcio);
+                akcio(elem.Tartalom);  // inorder: bal, gyökér, jobb (növekvő sorrend)
+                InorderRekurziv(elem.Jobb, akcio);
             }
         }
 
-        /// <summary>
-        /// Postorder bejárás: Bal részfa -> Jobb részfa -> Gyökér.
-        /// </summary>
         public void PostorderBejaras(Action<T> akcio)
         {
             PostorderRekurziv(gyoker, akcio);
@@ -555,12 +430,10 @@ namespace OE.ALGA.Adatszerkezetek
         {
             if (elem != null)
             {
-                PostorderRekurziv(elem.Bal, akcio);  // Bal részfa bejárása
-                PostorderRekurziv(elem.Jobb, akcio); // Jobb részfa bejárása
-                akcio(elem.Tartalom);              // Gyökér feldolgozása
+                PostorderRekurziv(elem.Bal, akcio);
+                PostorderRekurziv(elem.Jobb, akcio);
+                akcio(elem.Tartalom);  // postorder: bal, jobb, gyökér
             }
         }
-
-        #endregion
     }
 }

@@ -1,22 +1,19 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 
 namespace OE.ALGA.Paradigmak
 {
-    // 1. Feladat: IVégrehajtható interfész
     public interface IVegrehajthato
     {
         void Vegrehajtas();
     }
 
-    // 3. Feladat: IFüggő interfész
     public interface IFuggo
     {
         bool FuggosegTeljesul { get; }
     }
 
-    // Kivétel osztály a 2.c feladathoz
     public class TaroloMegteltKivetel : Exception
     {
         public TaroloMegteltKivetel()
@@ -28,11 +25,10 @@ namespace OE.ALGA.Paradigmak
         }
     }
 
-    // 2. Feladat: FeladatTarolo<T> osztály
     public class FeladatTarolo<T> : IEnumerable<T> where T : IVegrehajthato
     {
         protected T[] tarolo;
-        protected int n;
+        protected int n;  // elemek száma = első szabad hely
 
         public FeladatTarolo(int db)
         {
@@ -42,7 +38,7 @@ namespace OE.ALGA.Paradigmak
 
         public void Felvesz(T p)
         {
-            if (n >= tarolo.Length)
+            if (n >= tarolo.Length)  // tele van
             {
                 throw new TaroloMegteltKivetel();
             }
@@ -52,7 +48,7 @@ namespace OE.ALGA.Paradigmak
 
         public virtual void MindentVegrehajt()
         {
-            for (int i = 0; i < n; i++)
+            for (int i = 0; i < n; i++)  // csak a valódi n elem
             {
                 tarolo[i].Vegrehajtas();
             }
@@ -60,36 +56,31 @@ namespace OE.ALGA.Paradigmak
 
         // ================= ZH GYAKORLÓ 1.1 =================
 
-        // MIÉRT n: a tömb mérete a kapacitás, a ténylegesen tárolt elemek számát az n mutatja.
         public int Elemszam => n;
 
         public bool Ures => n == 0;
 
         public void Kiurit()
         {
-            // MIÉRT nullázzuk a cellákat: a régi objektumokra ne maradjon hivatkozás
-            //   (így a szemétgyűjtő felszabadíthatja őket). A működéshez elég lenne az n = 0.
             for (int i = 0; i < n; i++)
             {
-                tarolo[i] = default!;
+                tarolo[i] = default!;  // a referencia elengedése
             }
             n = 0;
         }
 
         public void Torol(int index)
         {
-            // MIÉRT index >= n és nem tarolo.Length: csak a 0..n-1 cellákban van valódi elem.
             if (index < 0 || index >= n)
             {
                 throw new HibasIndexKivetel();
             }
-            // MIÉRT balról jobbra másolunk: minden elem eggyel előrébb lép, így a sorrend megmarad.
-            for (int i = index; i < n - 1; i++)
+            for (int i = index; i < n - 1; i++)  // a többit balra toljuk
             {
                 tarolo[i] = tarolo[i + 1];
             }
             n--;
-            tarolo[n] = default!;   // az utolsó, már duplikált cella kiürítése
+            tarolo[n] = default!;
         }
 
         // ================= ZH GYAKORLÓ 1.2 =================
@@ -100,10 +91,7 @@ namespace OE.ALGA.Paradigmak
             {
                 throw new ArgumentException("Az ismétlésszám legalább 1 kell legyen.");
             }
-            // MIÉRT nem a MindentVegrehajt()-ot hívjuk ciklusban: az virtual, egy leszármazott
-            //   (pl. KorlatosFeladatTarolo) másképp működtethetné; itt pontosan ismetles-szer
-            //   kell minden elemet végrehajtani.
-            for (int k = 0; k < ismetles; k++)
+            for (int k = 0; k < ismetles; k++)  // ismétlésenként minden feladat
             {
                 for (int i = 0; i < n; i++)
                 {
@@ -112,7 +100,6 @@ namespace OE.ALGA.Paradigmak
             }
         }
 
-        // 5. Feladat: Bejáró létrehozása
         public virtual IEnumerator<T> GetEnumerator()
         {
             return new FeladatTaroloBejaro<T>(tarolo, n);
@@ -124,7 +111,6 @@ namespace OE.ALGA.Paradigmak
         }
     }
 
-    // 4. Feladat: FuggoFeladatTarolo<T>
     public class FuggoFeladatTarolo<T> : FeladatTarolo<T> where T : IVegrehajthato, IFuggo
     {
         public FuggoFeladatTarolo(int meret) : base(meret)
@@ -135,7 +121,7 @@ namespace OE.ALGA.Paradigmak
         {
             for (int i = 0; i < n; i++)
             {
-                if (tarolo[i].FuggosegTeljesul)
+                if (tarolo[i].FuggosegTeljesul)  // csak a teljesülők
                 {
                     tarolo[i].Vegrehajtas();
                 }
@@ -143,7 +129,6 @@ namespace OE.ALGA.Paradigmak
         }
     }
 
-    // 5. Feladat: Bejáró osztály
     public class FeladatTaroloBejaro<T> : IEnumerator<T> where T : IVegrehajthato
     {
         private T[] tarolo;
@@ -154,7 +139,7 @@ namespace OE.ALGA.Paradigmak
         {
             this.tarolo = tarolo;
             this.n = n;
-            this.aktualisIndex = -1;
+            this.aktualisIndex = -1;  // az első MoveNext lépteti 0-ra
         }
 
         public T Current => tarolo[aktualisIndex];
@@ -163,7 +148,7 @@ namespace OE.ALGA.Paradigmak
 
         public virtual bool MoveNext()
         {
-            if (aktualisIndex < n - 1)
+            if (aktualisIndex < n - 1)  // van még elem?
             {
                 aktualisIndex++;
                 return true;
@@ -185,7 +170,6 @@ namespace OE.ALGA.Paradigmak
 
     public class SzamlaloFeladat : IVegrehajthato
     {
-        // MIÉRT private set: kívülről csak olvasni lehessen, növelni csak a Vegrehajtas tudja.
         public int Vegrehajtva { get; private set; }
 
         public void Vegrehajtas()
@@ -194,8 +178,6 @@ namespace OE.ALGA.Paradigmak
         }
     }
 
-    // MIÉRT FeladatTarolo<SzamlaloFeladat>: rögzített típusparaméter, így a leszármazott
-    //   tudja, hogy minden elemnek van Vegrehajtva tulajdonsága.
     public class SzamlaloFeladatTarolo : FeladatTarolo<SzamlaloFeladat>
     {
         public SzamlaloFeladatTarolo(int meret) : base(meret)
@@ -205,7 +187,6 @@ namespace OE.ALGA.Paradigmak
         public int OsszesVegrehajtas()
         {
             int osszeg = 0;
-            // MIÉRT férünk hozzá a tarolo / n mezőkhöz: az ősben protected-ek.
             for (int i = 0; i < n; i++)
             {
                 osszeg += tarolo[i].Vegrehajtva;
@@ -223,7 +204,7 @@ namespace OE.ALGA.Paradigmak
     public class KorlatosFeladatTarolo<T> : FeladatTarolo<T> where T : IVegrehajthato
     {
         private int maxFuttatas;
-        private int futtatasok;   // eddigi sikeres MindentVegrehajt hívások száma
+        private int futtatasok;
 
         public KorlatosFeladatTarolo(int meret, int maxFuttatas) : base(meret)
         {
@@ -233,16 +214,14 @@ namespace OE.ALGA.Paradigmak
 
         public int HatralevoFuttatas => maxFuttatas - futtatasok;
 
-        // MIÉRT override: az ősben a MindentVegrehajt virtual (ez a "minimális módosítás" helye).
         public override void MindentVegrehajt()
         {
-            // MIÉRT előbb ellenőrzünk: túllépésnél EGYIK elem se fusson le.
-            if (futtatasok >= maxFuttatas)
+            if (futtatasok >= maxFuttatas)  // elfogyott a keret
             {
                 throw new TulSokFuttatasKivetel();
             }
             futtatasok++;
-            base.MindentVegrehajt();   // a feladat kéri: az ős működése fusson
+            base.MindentVegrehajt();
         }
     }
 
@@ -258,9 +237,7 @@ namespace OE.ALGA.Paradigmak
         {
             this.tarolo = tarolo;
             this.n = n;
-            // MIÉRT n a kezdőérték (és nem n-1): az első MoveNext csökkenti, így elsőre n-1-re,
-            //   azaz az utolsó elemre áll. Ez a -1-ről induló normál bejáró tükörképe.
-            aktualisIndex = n;
+            aktualisIndex = n;  // a végéről indulunk
         }
 
         public T Current => tarolo[aktualisIndex];
@@ -269,7 +246,7 @@ namespace OE.ALGA.Paradigmak
 
         public bool MoveNext()
         {
-            if (aktualisIndex > 0)
+            if (aktualisIndex > 0)  // visszafelé lépünk
             {
                 aktualisIndex--;
                 return true;
@@ -293,8 +270,6 @@ namespace OE.ALGA.Paradigmak
         {
         }
 
-        // MIÉRT elég a generikus GetEnumerator felülírása: az ős nem generikus
-        //   IEnumerable.GetEnumerator()-a ezt hívja, így a foreach mindkét úton a fordítottat kapja.
         public override IEnumerator<T> GetEnumerator()
         {
             return new ForditottFeladatTaroloBejaro<T>(tarolo, n);
@@ -302,8 +277,7 @@ namespace OE.ALGA.Paradigmak
 
         public override void MindentVegrehajt()
         {
-            // MIÉRT foreach: a feladat kéri, hogy a saját (fordított) bejáróját használja.
-            foreach (T elem in this)
+            foreach (T elem in this)  // a fordított bejárót használja
             {
                 elem.Vegrehajtas();
             }
@@ -324,8 +298,7 @@ namespace OE.ALGA.Paradigmak
             Kesz = false;
         }
 
-        // MIÉRT így: nincs előfeltétel -> mindig futhat; van -> csak ha az már lefutott.
-        public bool FuggosegTeljesul => elofeltetel == null || elofeltetel.Kesz;
+        public bool FuggosegTeljesul => elofeltetel == null || elofeltetel.Kesz;  // nincs előfeltétel vagy már kész
 
         public void Vegrehajtas()
         {
@@ -335,7 +308,6 @@ namespace OE.ALGA.Paradigmak
 
     public class TobbkorosFeladatTarolo<T> : FuggoFeladatTarolo<T> where T : IVegrehajthato, IFuggo
     {
-        // MIÉRT mező: az Elakadtak-nak a TobbkorosVegrehajtas után is tudnia kell, ki futott le.
         private bool[]? lefutott;
 
         public TobbkorosFeladatTarolo(int meret) : base(meret)
@@ -347,14 +319,11 @@ namespace OE.ALGA.Paradigmak
             lefutott = new bool[n];
             int db = 0;
             bool voltValtozas;
-            // MIÉRT do-while: legalább egy kört mindig le kell futtatni, és addig ismétlünk,
-            //   amíg egy körben történt végrehajtás (az új "Kesz" állapot újabb függőséget teljesíthet).
             do
             {
                 voltValtozas = false;
                 for (int i = 0; i < n; i++)
                 {
-                    // MIÉRT !lefutott[i]: minden elem legfeljebb egyszer futhat.
                     if (!lefutott[i] && tarolo[i].FuggosegTeljesul)
                     {
                         tarolo[i].Vegrehajtas();
@@ -363,13 +332,12 @@ namespace OE.ALGA.Paradigmak
                         voltValtozas = true;
                     }
                 }
-            } while (voltValtozas);
+            } while (voltValtozas);  // amíg egy körben még futott valami
             return db;
         }
 
         public T[] Elakadtak()
         {
-            // MIÉRT két menet: először megszámoljuk, hogy pontos méretű tömböt foglalhassunk.
             int db = 0;
             for (int i = 0; i < n; i++)
             {
@@ -391,8 +359,6 @@ namespace OE.ALGA.Paradigmak
             return eredmeny;
         }
 
-        // MIÉRT segédfüggvény: ha még nem volt végrehajtás (lefutott == null), vagy azóta új elem
-        //   került be (i >= lefutott.Length), akkor az az elem biztosan nem futott le.
         private bool Lefutott(int i)
         {
             return lefutott != null && i < lefutott.Length && lefutott[i];
